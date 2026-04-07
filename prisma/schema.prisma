@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// Modelo para usuarios
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relaciones
+  translations Translation[]
+  chatMessages ChatMessage[]
+  
+  @@map("users")
+}
+
+// Modelo para traducciones
+model Translation {
+  id          String   @id @default(cuid())
+  userId      String?
+  videoUrl    String?
+  originalText String?
+  translatedText String
+  confidence  Float?
+  language    String   @default("es")
+  createdAt   DateTime @default(now())
+  
+  // Relaciones
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("translations")
+}
+
+// Modelo para mensajes del chat
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String?
+  role      String   // "user" o "assistant"
+  content   String
+  createdAt DateTime @default(now())
+  
+  // Relaciones
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("chat_messages")
+}
+
+// Modelo para configuración de la aplicación
+model AppConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  type  String @default("string") // string, number, boolean, json
+  
+  @@map("app_config")
+}
